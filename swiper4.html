@@ -1,0 +1,141 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Swiper</title>
+
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.css">
+
+    <style>
+        html, body {
+            position: relative;
+            height: 100%;
+        }
+
+        body {
+            background: #fff;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .swiper {
+            width: 600px;
+            height: 350px;
+        }
+
+        .swiper-slide {
+            text-align: center;
+            font-size: 18px;
+            background: #444;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .swiper-slide img {
+            display: block;
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .swiper-slide p {
+            color: white;
+            font-size: 14px;
+            padding: 0 30px;
+        }
+
+        .auto-btn {
+            position: absolute;
+            right: 20px;
+            bottom: 10px;
+            z-index: 10;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper"></div>
+
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-pagination"></div>
+
+        <div class="auto-btn" id="autoBtn" onclick="clickPlay()">Stop</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.js"></script>
+
+    <script>
+
+        let swiper = new Swiper(".mySwiper", {
+            navigation: {
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev"
+            },
+            pagination: {
+                el: ".swiper-pagination",
+                clickable: true
+            },
+            autoplay: {
+                delay: 2000,
+                disableOnInteraction: false
+            },
+            loop: true
+        });
+
+        async function getData() {
+            try {
+                const response = await axios.get("https://jsonplaceholder.typicode.com/photos?_limit=10");
+
+                console.log("성공! ", response.data);
+
+                for(let i = 0; i < response.data.length; i++) {
+                    swiper.appendSlide(
+                        '<div class="swiper-slide">' +
+                        '<img src="' + response.data[i].url + '">' +
+                        '<p>' + response.data[i].title + '</p>' +
+                        '</div>'
+                    );
+                }
+
+            }
+            catch(error) {
+                console.log("통신 실패 : ", error.message);
+                alert("데이터 통신 실패");
+            }
+        }
+
+        function clickPlay() {
+            if(swiper.autoplay.running == true) {
+                swiper.autoplay.stop();
+                document.getElementById("autoBtn").innerHTML = "Start";
+            }
+            else {
+                swiper.autoplay.start();
+                document.getElementById("autoBtn").innerHTML = "Stop";
+            }
+        }
+
+        getData();
+
+    </script>
+
+</body>
+</html>
